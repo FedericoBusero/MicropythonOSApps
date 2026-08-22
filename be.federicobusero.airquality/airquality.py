@@ -303,7 +303,7 @@ class AirQuality(Activity):
         try:
             self.i2c = DeviceManager.getBus(type="i2c")
             if self.i2c is None:
-                status_text = "I2C bus needs to be registered in InputManager"
+                status_text = "I2C bus needs to be registered in DeviceManager"
             else:
                 self.sensor = self._autodetect_sensor()
                 if self.sensor:
