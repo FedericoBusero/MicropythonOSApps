@@ -6,6 +6,7 @@ from mpos import Activity, DeviceManager
 class SCD4x:
     """Driver for Sensirion SCD40/SCD41 (CO2, Temp, Humidity) - Non-Blocking I2C Addr: 0x62"""
     I2C_ADDR = 0x62
+    NAME = "SCD4x"
 
     def __init__(self, i2c):
         self.i2c = i2c
@@ -86,6 +87,8 @@ class SCD4x:
 
 class SHT3x:
     """Driver for Sensirion SHT30 / SHT31 - Non-Blocking I2C Addr: 0x44 / 0x45"""
+    NAME = "SHT3x"
+
     def __init__(self, i2c, addr=0x44):
         self.i2c = i2c
         self.addr = addr
@@ -146,6 +149,7 @@ class SHT3x:
 class AHT20:
     """Driver for ASAIR AHT20 / AHT21 - Non-Blocking I2C Addr: 0x38"""
     I2C_ADDR = 0x38
+    NAME = "AHT20"
 
     def __init__(self, i2c):
         self.i2c = i2c
@@ -197,6 +201,7 @@ class AHT20:
 class AM2320_DHT12:
     """Driver for AM2320 & DHT12 - Non-Blocking I2C Addr: 0x5C"""
     I2C_ADDR = 0x5C
+    NAME = "AM2320/DHT12"
 
     def __init__(self, i2c):
         self.i2c = i2c
@@ -285,23 +290,30 @@ class AirQuality(Activity):
 
     def onCreate(self):
         screen = lv.obj()
+        screen.remove_flag(lv.obj.FLAG.SCROLLABLE)
+        screen.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)
 
         self.temp_val = 0.0
         self.humi_val = 0
         self.co2_val = None
         self.timer = None
         self.sensor = None
+        status_text = ""
 
         try:
             self.i2c = DeviceManager.getBus(type="i2c")
             if self.i2c is None:
-                raise RuntimeError("I2C bus unavailable")
-
-            self.sensor = self._autodetect_sensor()
-            if self.sensor:
-                self.sensor.start()
+                status_text = "I2C bus needs to be registered in InputManager"
+            else:
+                self.sensor = self._autodetect_sensor()
+                if self.sensor:
+                    self.sensor.start()
+                    status_text = f"Connecting to {self.sensor.NAME}"
+                else:
+                    status_text = "No sensor detected"
         except Exception as e:
             self.i2c = None
+            status_text = "I2C bus needs to be registered in InputManager"
             print("DeviceManager I2C error:", e)
 
         screen.set_style_bg_color(lv.color_hex(0x1E1E1E), 0)
@@ -314,6 +326,16 @@ class AirQuality(Activity):
         container.set_style_bg_opa(lv.OPA.TRANSP, 0)
         container.set_style_border_width(0, 0)
         container.set_style_pad_all(10, 0)
+
+        # Uitschakelen van scrollen en scrollbar op het container-object
+        container.remove_flag(lv.obj.FLAG.SCROLLABLE)
+        container.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)
+
+        # Status Tekst Label
+        self.lbl_status = lv.label(container)
+        self.lbl_status.set_text(status_text)
+        self.lbl_status.set_style_text_color(lv.color_hex(0xAAAAAA), 0)
+        self.lbl_status.set_style_text_align(lv.TEXT_ALIGN.CENTER, 0)
 
         self.lbl_temp, _ = self._create_row(container, "Temp", "--.- °C", show_bar=False)
         self.lbl_humi, self.bar_humi = self._create_row(container, "Humi", "-- %", show_bar=True)
@@ -353,9 +375,8 @@ class AirQuality(Activity):
         row.set_style_bg_opa(lv.OPA.TRANSP, 0)
         row.set_style_border_width(0, 0)
         row.set_style_pad_hor(12, 0)
-        row.set_style_pad_ver(0, 0)  # Verwijder verticale padding die overflow veroorzaakt
+        row.set_style_pad_ver(0, 0)
     
-        # LVGL 9.4: Schakel scrolling en de scrollbar op de RIJ ZELF uit
         row.remove_flag(lv.obj.FLAG.SCROLLABLE)
         row.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)
     
@@ -377,7 +398,6 @@ class AirQuality(Activity):
         bar.set_style_radius(6, 0)
         bar.set_style_border_width(0, 0)
     
-        # Schakel eventuele scrollbar op het bar-object zelf ook uit
         bar.remove_flag(lv.obj.FLAG.SCROLLABLE)
         bar.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)
     
@@ -415,6 +435,10 @@ class AirQuality(Activity):
         co2, temp, humi = self.sensor.read_measurement()
 
         try:
+            if temp is not None or humi is not None or co2 is not None:
+                if hasattr(self, "lbl_status"):
+                    self.lbl_status.set_text("")
+
             if temp is not None:
                 self.lbl_temp.set_text(f"{temp:.1f} °C")
 
