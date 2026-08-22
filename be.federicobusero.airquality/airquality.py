@@ -313,7 +313,7 @@ class AirQuality(Activity):
                     status_text = "No sensor detected"
         except Exception as e:
             self.i2c = None
-            status_text = "I2C bus needs to be registered in InputManager"
+            status_text = "DeviceManager I2C error"
             print("DeviceManager I2C error:", e)
 
         screen.set_style_bg_color(lv.color_hex(0x1E1E1E), 0)
