@@ -1,6 +1,6 @@
 import lvgl as lv
 import time
-from mpos import Activity, DeviceManager
+from mpos import Activity, DeviceManager, FontManager
 
 
 class SCD4x:
@@ -313,7 +313,7 @@ class AirQuality(Activity):
                     status_text = "No sensor detected"
         except Exception as e:
             self.i2c = None
-            status_text = "DeviceManager I2C error"
+            status_text = "I2C bus needs to be registered in InputManager"
             print("DeviceManager I2C error:", e)
 
         screen.set_style_bg_color(lv.color_hex(0x1E1E1E), 0)
@@ -337,9 +337,11 @@ class AirQuality(Activity):
         self.lbl_status.set_style_text_color(lv.color_hex(0xAAAAAA), 0)
         self.lbl_status.set_style_text_align(lv.TEXT_ALIGN.CENTER, 0)
 
-        self.lbl_temp, _ = self._create_row(container, "Temp", "--.- °C", show_bar=False)
-        self.lbl_humi, self.bar_humi = self._create_row(container, "Humi", "-- %", show_bar=True)
-        self.lbl_co2, self.bar_co2 = self._create_row(container, "CO2", "----", show_bar=True)
+        emojifont = FontManager.getFont(size=24, emoji=True)
+
+        self.lbl_temp, _ = self._create_row(container, lv.font_montserrat_20, "Temp", "--.- °C", show_bar=False)
+        self.lbl_humi, self.bar_humi = self._create_row(container, emojifont, "💧", "-- %", show_bar=True)
+        self.lbl_co2, self.bar_co2 = self._create_row(container, lv.font_montserrat_24, "CO2", "----", show_bar=True)
 
         self.setContentView(screen)
 
@@ -367,7 +369,7 @@ class AirQuality(Activity):
     def onStart(self, screen):
         self.timer = lv.timer_create(self._timer_cb, 500, None)
 
-    def _create_row(self, parent, icon_symbol, value_str, show_bar=True):
+    def _create_row(self, parent, icon_font, icon_symbol, value_str, show_bar=True):
         row = lv.obj(parent)
         row.set_size(lv.pct(100), 65)
         row.set_flex_flow(lv.FLEX_FLOW.ROW)
@@ -383,8 +385,7 @@ class AirQuality(Activity):
         icon_lbl = lv.label(row)
         icon_lbl.set_text(icon_symbol)
         icon_lbl.set_style_text_color(lv.color_hex(0xFFFFFF), 0)
-        if hasattr(lv, "font_montserrat_22"):
-            icon_lbl.set_style_text_font(lv.font_montserrat_22, 0)
+        icon_lbl.set_style_text_font(icon_font, 0)
         icon_lbl.set_width(60)
     
         val_lbl = lv.label(row)
