@@ -336,6 +336,7 @@ class AirQuality(Activity):
         self.lbl_status.set_text(status_text)
         self.lbl_status.set_style_text_color(lv.color_hex(0xAAAAAA), 0)
         self.lbl_status.set_style_text_align(lv.TEXT_ALIGN.CENTER, 0)
+        self.lbl_status.set_style_text_font(lv.font_montserrat_20, 0)
 
         emojifont = FontManager.getFont(size=24, emoji=True)
 
