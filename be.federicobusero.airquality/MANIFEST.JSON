@@ -1,0 +1,21 @@
+{
+  "name": "Air Quality",
+  "publisher": "FedericoBusero",
+  "short_description": "Air quality monitor",
+  "long_description": "Air quality monitor",
+  "fullname": "be.federicobusero.airquality",
+  "version": "0.1.0",
+  "category": "development",
+  "activities": [
+    {
+      "entrypoint": "airquality.py",
+      "classname": "AirQuality",
+      "intent_filters": [
+        {
+          "action": "main",
+          "category": "launcher"
+        }
+      ]
+    }
+  ]
+}
