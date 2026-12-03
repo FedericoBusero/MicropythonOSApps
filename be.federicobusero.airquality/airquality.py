@@ -339,10 +339,14 @@ class AirQuality(Activity):
 
         emojifont = FontManager.getFont(size=24, emoji=True)
 
-        self.lbl_temp, _ = self._create_row(container, lv.font_montserrat_20, "Temp", "--.- °C", show_bar=False)
-        self.lbl_humi, self.bar_humi = self._create_row(container, emojifont, "💧", "-- %", show_bar=True)
-        self.lbl_co2, self.bar_co2 = self._create_row(container, lv.font_montserrat_24, "CO2", "----", show_bar=True)
+        self.lbl_temp, _, _  = self._create_row(container, lv.font_montserrat_20, "Temp", "--.- °C", show_bar=False)
+        self.lbl_humi, self.bar_humi, _ = self._create_row(container, emojifont, "💧", "-- %", show_bar=True)
+        self.lbl_co2, self.bar_co2, self.row_co2 = self._create_row(container, lv.font_montserrat_24, "CO2", "----", show_bar=True)
 
+        has_co2 = isinstance(self.sensor, SCD4x)
+        if not has_co2:
+            self.row_co2.add_flag(lv.obj.FLAG.HIDDEN)
+            
         self.setContentView(screen)
 
     def _autodetect_sensor(self):
@@ -408,7 +412,7 @@ class AirQuality(Activity):
         else:
             bar.set_style_bg_opa(lv.OPA.TRANSP, 0)
     
-        return val_lbl, bar
+        return val_lbl, bar, row
 
     def _get_humidity_color(self, humi):
         if 40 <= humi <= 60:
